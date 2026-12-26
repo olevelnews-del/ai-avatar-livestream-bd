@@ -40,6 +40,8 @@
       <circle cx="100" cy="100" r="92" fill="#fde68a"/>
       <circle cx="100" cy="92" r="62" fill="#fcd9b8"/>
       <path d="M38 92a62 62 0 0 1 124 0l0-18a62 44 0 0 0-124 0z" fill="#1f2937"/>
+      <line id="browL" x1="66" y1="82" x2="90" y2="82" stroke="#1f2937" stroke-width="5" stroke-linecap="round"/>
+      <line id="browR" x1="110" y1="82" x2="134" y2="82" stroke="#1f2937" stroke-width="5" stroke-linecap="round"/>
       <circle id="eyeL" cx="78" cy="96" r="6" fill="#111"/>
       <circle id="eyeR" cx="122" cy="96" r="6" fill="#111"/>
       <ellipse id="mouth" cx="100" cy="128" rx="16" ry="5" fill="#9a3412"/>
@@ -159,11 +161,25 @@ setInterval(async () => {
 // Gesture library (config/gestures.json, 1,000+ gestures): every entry
 // carries arm/head/body transforms, so any gesture id the server sends
 // (segment pool rotation or controller search/random) animates here.
-let gestureAnims = [];
+let gestureAnims = [], eyeBase = 6;
+function applyFace(face) {
+  // face tier: brow angle, eye size, mouth width (smile/surprised/...)
+  if (!face) return;
+  eyeBase = 6 * (face.eye_scale || 1);
+  $("eyeL").setAttribute("r", eyeBase);
+  $("eyeR").setAttribute("r", eyeBase);
+  $("mouth").setAttribute("rx", face.mouth_w || 16);
+  const b = face.brow_deg || 0;
+  $("browL").style.transformOrigin = "78px 82px";
+  $("browR").style.transformOrigin = "122px 82px";
+  $("browL").style.transform = `rotate(${-b}deg)`;
+  $("browR").style.transform = `rotate(${b}deg)`;
+}
 function playGesture(g) {
   if (!g) return;
   gestureAnims.forEach(a => a.cancel());   // new gesture replaces old
   gestureAnims = [];
+  applyFace(g.face);
   const dur = g.duration_ms || 1600;
   const opts = {duration: dur, iterations: (g.repeat || 0) + 1,
                 direction: "alternate", easing: "ease-in-out"};
@@ -174,6 +190,32 @@ function playGesture(g) {
       [{transform: `rotate(${sign * from}deg)`},
        {transform: `rotate(${sign * to}deg)`}], opts));
   };
+  if (Array.isArray(g.sequence) && g.sequence.length === 2) {
+    // two-step sequence: pose 1 flows into pose 2 (keyframed)
+    const [s1, s2] = g.sequence;
+    const seqArm = (id, a1, a2, sign, ox) => {
+      const el = $(id);
+      el.style.transformOrigin = ox + "px 168px";
+      gestureAnims.push(el.animate([
+        {transform: `rotate(${sign * a1[0]}deg)`, offset: 0},
+        {transform: `rotate(${sign * a1[1]}deg)`, offset: 0.3},
+        {transform: `rotate(${sign * a2[0]}deg)`, offset: 0.5},
+        {transform: `rotate(${sign * a2[1]}deg)`, offset: 0.8},
+        {transform: `rotate(${sign * a2[1]}deg)`, offset: 1},
+      ], {duration: dur, iterations: 1, easing: "ease-in-out"}));
+    };
+    seqArm("armL", s1.arm_l_deg, s2.arm_l_deg, -1, 60);
+    seqArm("armR", s1.arm_r_deg, s2.arm_r_deg, 1, 140);
+    const tilt1 = (s1.lean_deg || 0) + (s1.head_tilt_deg || 0) * 0.6;
+    const tilt2 = (s2.lean_deg || 0) + (s2.head_tilt_deg || 0) * 0.6;
+    gestureAnims.push($("avatarWrap").animate([
+      {transform: "rotate(0deg) translateY(0px)", offset: 0},
+      {transform: `rotate(${tilt1}deg) translateY(-${s1.bounce_px || 0}px)`, offset: 0.3},
+      {transform: `rotate(${tilt2}deg) translateY(-${s2.bounce_px || 0}px)`, offset: 0.8},
+      {transform: `rotate(${tilt2}deg) translateY(0px)`, offset: 1},
+    ], {duration: dur, iterations: 1, easing: "ease-in-out"}));
+    return;
+  }
   if (g.arm_l_deg) arm("armL", g.arm_l_deg[0], g.arm_l_deg[1], -1, 60);
   if (g.arm_r_deg) arm("armR", g.arm_r_deg[0], g.arm_r_deg[1], 1, 140);
   // body lean + bounce, head tilt folded into the same motion
@@ -199,7 +241,7 @@ function lipSync() {
 }
 setInterval(() => {
   $("eyeL").setAttribute("r", 1.5); $("eyeR").setAttribute("r", 1.5);
-  setTimeout(() => { $("eyeL").setAttribute("r", 6); $("eyeR").setAttribute("r", 6); }, 140);
+  setTimeout(() => { $("eyeL").setAttribute("r", eyeBase); $("eyeR").setAttribute("r", eyeBase); }, 140);
 }, 3400);
 
 $("start").addEventListener("click", () => {

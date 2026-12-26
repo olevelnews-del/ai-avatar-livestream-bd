@@ -11,9 +11,9 @@ you; folders in `assets/avatar/`).
 
 1. **Built-in animated SVG avatar** (default) — mouth follows voice RMS
    amplitude, blinking/bobbing, plus the gesture library below.
-2. **Gesture library** — `config/gestures.json`: **1,350 gestures**
-   (48 hand-made + 42 primitives × side/height/speed + expression
-   variants, built by `src/generate_gestures.py`), each with
+2. **Gesture library** — `config/gestures.json`: **4,938 gestures**
+   (48 hand-made + 120 primitives × side/height/speed/head/face
+   variants + 450 two-step sequences, built by `src/generate_gestures.py`), each with
    duration/repeat and arm/head/body transform parameters. The stage
    rotates through a pool of related gestures per segment type
    (hook, price, cta, faq…) and the controller has search + category
@@ -44,7 +44,7 @@ you; folders in `assets/avatar/`).
 
 ## Recommended free path for Sajib
 
-1. Now: built-in SVG avatar + 1,350-gesture library (zero download, i3).
+1. Now: built-in SVG avatar + 4,938-gesture library (zero download, i3).
 2. Nicer face, still free: Live2D sample (Koharu/Haruto) in VTube Studio
    as an OBS source next to our stage, with the Live2D notice in the
    description — or your own VRoid character if you want a unique face.

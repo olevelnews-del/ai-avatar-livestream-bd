@@ -23,6 +23,41 @@ class GestureLibraryTest(unittest.TestCase):
         self.assertGreaterEqual(len(self.gestures), 1000)
         self.assertEqual(self.data["total"], len(self.gestures))
 
+    def test_added_2000_more_round2(self):
+        # round 1 total was 1,350; round 2 adds at least 2,000 more
+        self.assertGreaterEqual(len(self.gestures), 1350 + 2000)
+        self.assertGreaterEqual(len(generate_gestures.PRIMITIVES), 100)
+
+    def test_new_primitives_from_research(self):
+        for pid in ("unbox", "peel_seal", "tap_product", "finger_tap_table",
+                    "apply_cream", "scan_qr", "count_money", "steeple",
+                    "chop_point", "pinch_detail", "more_please", "all_done",
+                    "dance_step", "laugh", "idle_look_around"):
+            self.assertIn(f"{pid}_both_mid_normal_x1", self.by_id, pid) \
+                if f"{pid}_both_mid_normal_x1" in self.by_id else \
+                self.assertTrue(any(g["primitive"] == pid
+                                    for g in self.gestures), pid)
+
+    def test_face_tier(self):
+        faces = [g for g in self.gestures if g.get("face")]
+        self.assertGreaterEqual(len(faces), 700)
+        smile = self.by_id["wave_face_smile"]
+        surprised = self.by_id["wave_face_surprised"]
+        self.assertNotEqual(smile["face"]["brow_deg"],
+                            surprised["face"]["brow_deg"])
+        self.assertNotEqual(smile["face"]["eye_scale"],
+                            surprised["face"]["eye_scale"])
+
+    def test_sequence_tier(self):
+        seqs = [g for g in self.gestures if g.get("sequence")]
+        self.assertEqual(len(seqs), 450)
+        g = self.by_id["seq_unbox_then_thumbs_up"]
+        self.assertEqual(g["sequence_of"], ["unbox", "thumbs_up"])
+        self.assertEqual(len(g["sequence"]), 2)
+        self.assertNotEqual(g["sequence"][0]["arm_l_deg"],
+                            g["sequence"][1]["arm_l_deg"])
+        self.assertEqual(self.data["categories"]["sequence"], 450)
+
     def test_unique_ids(self):
         ids = [g["id"] for g in self.gestures]
         self.assertEqual(len(ids), len(set(ids)))
@@ -105,6 +140,9 @@ class GesturePoolTest(unittest.TestCase):
             # canonical hand-made gesture leads each pool
             self.assertEqual(pool[0],
                              self.data["segment_type_map"][seg_type])
+            # sequences rotate in too
+            self.assertTrue(any(gid.startswith("seq_") for gid in pool),
+                            seg_type)
 
     def test_rotator_varies_and_never_repeats_back_to_back(self):
         rot = core.GestureRotator(self.data, seed=42)
