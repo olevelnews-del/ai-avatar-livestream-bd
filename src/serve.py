@@ -48,6 +48,7 @@ class StreamState:
         self.catalog = core.load_catalog()
         self.faq = core.load_faq()
         self.gestures = core.load_gestures()
+        self.gesture_rotator = core.GestureRotator(self.gestures)
         self.voices = core.load_voices()
         self.kb = core.load_product_kb()
         self.rotator = core.ChunkRotator()
@@ -71,7 +72,8 @@ class StreamState:
         seg.setdefault("id", uuid.uuid4().hex[:8])
         seg["kind"] = kind
         seg["type"] = core.segment_type(seg) if kind != "message" else "message"
-        seg["gesture"] = core.gesture_for(seg["type"], self.gestures)
+        seg["gesture"] = core.gesture_for(seg["type"], self.gestures,
+                                          rotator=self.gesture_rotator)
         preset = core.voice_preset(seg["type"], self.voices)
         seg["voice_preset"] = preset
         seg["product"] = self.card(product)
@@ -146,8 +148,8 @@ class StreamState:
                 "queue": self.queue.peek_all(),
                 "faq_count": len(self.faq),
                 "kb_count": len(self.kb.get("products", [])),
-                "gestures": [{"id": g["id"], "label_bn": g.get("label_bn", g["id"])}
-                             for g in self.gestures.get("gestures", [])],
+                "gesture_count": len(self.gestures.get("gestures", [])),
+                "gesture_categories": self.gestures.get("categories", {}),
                 "gesture_override": self.gesture_override,
             }
 
@@ -191,6 +193,18 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.send_json(STATE.snapshot())
         if path == "/api/next":
             return self.send_json(STATE.next_segment())
+        if path == "/api/gestures":
+            qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            def one(name, default=""):
+                return qs.get(name, [default])[0]
+            try:
+                limit = int(one("limit", "60"))
+                offset = int(one("offset", "0"))
+            except ValueError:
+                limit, offset = 60, 0
+            return self.send_json(core.search_gestures(
+                STATE.gestures, query=one("q"), category=one("category"),
+                limit=limit, offset=offset))
         return super().do_GET()
 
     def do_POST(self):
@@ -250,13 +264,21 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                                             "seq": STATE.seq}
                 elif action == "gesture":
                     gid = data.get("gesture", "")
-                    match = [g for g in STATE.gestures.get("gestures", [])
-                             if g["id"] == gid]
+                    match = core.gesture_by_id(gid, STATE.gestures)
                     if not match:
                         return self.send_json(
                             {"error": f"unknown gesture {gid}"}, 400)
                     STATE.seq += 1
-                    STATE.gesture_override = {"gesture": match[0],
+                    STATE.gesture_override = {"gesture": match,
+                                              "seq": STATE.seq}
+                elif action == "gesture_random":
+                    match = STATE.gesture_rotator.random_gesture(
+                        data.get("category") or None)
+                    if not match:
+                        return self.send_json(
+                            {"error": "no gesture in that category"}, 400)
+                    STATE.seq += 1
+                    STATE.gesture_override = {"gesture": match,
                                               "seq": STATE.seq}
                 elif action == "reload":
                     STATE.reload()

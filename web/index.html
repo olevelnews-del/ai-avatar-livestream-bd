@@ -156,25 +156,32 @@ setInterval(async () => {
   } catch (e) { /* server restarting; keep looping */ }
 }, 800);
 
-// Gesture library (config/gestures.json): arm/head/body transforms per
-// segment type, e.g. hook=wave, price=point_price, cta=point_down.
+// Gesture library (config/gestures.json, 1,000+ gestures): every entry
+// carries arm/head/body transforms, so any gesture id the server sends
+// (segment pool rotation or controller search/random) animates here.
+let gestureAnims = [];
 function playGesture(g) {
   if (!g) return;
+  gestureAnims.forEach(a => a.cancel());   // new gesture replaces old
+  gestureAnims = [];
   const dur = g.duration_ms || 1600;
-  const opts = {duration: dur, iterations: (g.repeat || 1) + 1,
+  const opts = {duration: dur, iterations: (g.repeat || 0) + 1,
                 direction: "alternate", easing: "ease-in-out"};
   const arm = (id, from, to, sign, ox) => {
     const el = $(id);
     el.style.transformOrigin = ox + "px 168px";
-    el.animate([{transform: `rotate(${sign * from}deg)`},
-                {transform: `rotate(${sign * to}deg)`}], opts);
+    gestureAnims.push(el.animate(
+      [{transform: `rotate(${sign * from}deg)`},
+       {transform: `rotate(${sign * to}deg)`}], opts));
   };
   if (g.arm_l_deg) arm("armL", g.arm_l_deg[0], g.arm_l_deg[1], -1, 60);
   if (g.arm_r_deg) arm("armR", g.arm_r_deg[0], g.arm_r_deg[1], 1, 140);
-  $("avatarWrap").animate(
+  // body lean + bounce, head tilt folded into the same motion
+  const tilt = (g.lean_deg || 0) + (g.head_tilt_deg || 0) * 0.6;
+  gestureAnims.push($("avatarWrap").animate(
     [{transform: "rotate(0deg) translateY(0px)"},
-     {transform: `rotate(${g.lean_deg || 0}deg) translateY(-${g.bounce_px || 0}px)`}],
-    opts);
+     {transform: `rotate(${tilt}deg) translateY(-${g.bounce_px || 0}px)`}],
+    opts));
 }
 function lipSync() {
   requestAnimationFrame(lipSync);

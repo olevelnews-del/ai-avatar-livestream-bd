@@ -7,8 +7,10 @@
   * { box-sizing: border-box; font-family: "Noto Sans Bengali", sans-serif; }
   body { background: #0f172a; color: #e2e8f0; max-width: 860px; margin: 0 auto; padding: 20px; }
   h1 { font-size: 24px; } h2 { font-size: 18px; margin: 22px 0 8px; color: #86efac; }
-  textarea, input { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #334155;
+  textarea, input, select { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #334155;
     background: #1e293b; color: #fff; font-size: 16px; }
+  .row { display: flex; gap: 8px; } .row > * { flex: 1; }
+  #gestures button { font-size: 13px; padding: 8px 10px; }
   button { padding: 10px 16px; margin: 6px 6px 0 0; border: 0; border-radius: 10px;
     background: #16a34a; color: #fff; font-size: 15px; cursor: pointer; }
   button.warn { background: #dc2626; } button.ghost { background: #334155; }
@@ -45,7 +47,15 @@
 <button class="ghost" onclick="scene('faq')">FAQ</button>
 <button class="ghost" onclick="scene('order')">Order</button>
 
-<h2>Gesture (avatar-এর হাতের ভঙ্গি)</h2>
+<h2>Gesture (avatar-এর হাতের ভঙ্গি) <span class="small" id="gestureCount"></span></h2>
+<div class="row">
+  <input id="gestureSearch" placeholder="খুঁজুন: wave / point_price / তালি">
+  <select id="gestureCategory"><option value="">সব category</option></select>
+</div>
+<button onclick="randomGesture()">🎲 Random gesture</button>
+<span class="small" id="gesturePageInfo"></span>
+<button class="ghost" onclick="gesturePage(-1)">◀ আগের</button>
+<button class="ghost" onclick="gesturePage(1)">পরের ▶</button>
 <div id="gestures"><span class="small">লোড হচ্ছে…</span></div>
 
 <h2>Queue</h2>
@@ -80,6 +90,35 @@ async function askFaq() {
 async function control(action) { await post("/api/control", {action}); refresh(); }
 async function scene(s) { await post("/api/control", {action: "scene", scene: s}); }
 async function gesture(id) { await post("/api/control", {action: "gesture", gesture: id}); }
+async function randomGesture() {
+  await post("/api/control", {action: "gesture_random",
+                              category: $("gestureCategory").value});
+}
+// Gesture library is 1,000+: search + category filter + 60 per page,
+// fetched from /api/gestures (never renders 1,000 buttons at once).
+let gOffset = 0; const G_PAGE = 60;
+async function loadGestures() {
+  const q = encodeURIComponent($("gestureSearch").value.trim());
+  const cat = encodeURIComponent($("gestureCategory").value);
+  const r = await (await fetch(
+    `/api/gestures?q=${q}&category=${cat}&limit=${G_PAGE}&offset=${gOffset}`)).json();
+  $("gestures").innerHTML = r.gestures.length
+    ? r.gestures.map(g =>
+        `<button class="ghost" title="${g.id}" onclick="gesture('${g.id}')">${g.label_bn}</button>`).join("")
+    : '<span class="small">কিছু মেলেনি</span>';
+  const from = r.total ? r.offset + 1 : 0;
+  const to = Math.min(r.offset + G_PAGE, r.total);
+  $("gesturePageInfo").textContent = `${from}-${to} / ${r.total}টা gesture`;
+}
+function gesturePage(dir) {
+  gOffset = Math.max(0, gOffset + dir * G_PAGE); loadGestures();
+}
+let gTimer = null;
+$("gestureSearch").addEventListener("input", () => {
+  clearTimeout(gTimer);
+  gTimer = setTimeout(() => { gOffset = 0; loadGestures(); }, 250);
+});
+$("gestureCategory").addEventListener("change", () => { gOffset = 0; loadGestures(); });
 async function setProduct(id) {
   await post("/api/control", {action: "set_product", product_id: id}); refresh();
 }
@@ -96,11 +135,18 @@ async function refresh() {
       : '<li class="small">খালি</li>';
     $("products").innerHTML = st.products.map(p =>
       `<button class="ghost" onclick="setProduct('${p.id}')">${p.name}</button>`).join("");
-    if (st.gestures) $("gestures").innerHTML = st.gestures.map(g =>
-      `<button class="ghost" onclick="gesture('${g.id}')">${g.label_bn}</button>`).join("");
+    if (st.gesture_count) $("gestureCount").textContent =
+      `— মোট ${st.gesture_count}টা`;
+    if (st.gesture_categories && $("gestureCategory").options.length === 1) {
+      for (const [name, count] of Object.entries(st.gesture_categories)) {
+        const opt = document.createElement("option");
+        opt.value = name; opt.textContent = `${name} (${count})`;
+        $("gestureCategory").appendChild(opt);
+      }
+    }
   } catch (e) { $("status").textContent = "Server পাওয়া যাচ্ছে না — serve.py চলছে তো?"; }
 }
-refresh(); setInterval(refresh, 2000);
+refresh(); setInterval(refresh, 2000); loadGestures();
 </script>
 </body>
 </html>

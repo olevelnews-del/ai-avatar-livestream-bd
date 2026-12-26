@@ -11,6 +11,7 @@ import heapq
 import itertools
 import json
 import pathlib
+import random
 import re
 import threading
 
@@ -155,16 +156,89 @@ def load_gestures():
     return data
 
 
-def gesture_for(segment_type, gesture_data=None):
-    """Gesture definition for a segment type (hook->wave, price->point_price...)."""
+_FALLBACK_GESTURE = {"id": "talk_open", "label_bn": "talk_open",
+                     "duration_ms": 1600, "repeat": 1,
+                     "arm_l_deg": [-30, -55], "arm_r_deg": [-55, -30],
+                     "head_tilt_deg": 0, "bounce_px": 2, "lean_deg": 0}
+
+
+def gesture_by_id(gesture_id, gesture_data=None):
+    data = gesture_data if gesture_data is not None else load_gestures()
+    for g in data.get("gestures", []):
+        if g["id"] == gesture_id:
+            return g
+    return None
+
+
+class GestureRotator:
+    """Picks auto-play gestures from each segment type's pool
+    (config/gestures.json segment_type_pools) so the stream rotates
+    through related gestures instead of repeating one fixed pose.
+    Seeded RNG, never repeats the same gesture twice in a row per type."""
+
+    def __init__(self, gesture_data=None, seed=20261226):
+        self.data = gesture_data if gesture_data is not None else load_gestures()
+        self._by_id = {g["id"]: g for g in self.data.get("gestures", [])}
+        self._rng = random.Random(seed)
+        self._last = {}   # segment_type -> last gesture id
+        self._lock = threading.Lock()
+
+    def next(self, segment_type):
+        pool = [gid for gid in
+                self.data.get("segment_type_pools", {}).get(segment_type, [])
+                if gid in self._by_id]
+        if not pool:
+            return gesture_for(segment_type, self.data)
+        with self._lock:
+            choices = [gid for gid in pool
+                       if gid != self._last.get(segment_type)] or pool
+            gid = self._rng.choice(choices)
+            self._last[segment_type] = gid
+        return self._by_id[gid]
+
+    def random_gesture(self, category=None):
+        """Any gesture from the library (controller random button)."""
+        gestures = [g for g in self.data.get("gestures", [])
+                    if not category or g.get("category") == category]
+        if not gestures:
+            return None
+        with self._lock:
+            return self._rng.choice(gestures)
+
+
+def gesture_for(segment_type, gesture_data=None, rotator=None):
+    """Gesture for a segment type. With a GestureRotator, rotates through
+    the type's pool; without one, returns the canonical mapped gesture
+    (hook->wave, price->point_price, cta->point_down...)."""
+    if rotator is not None:
+        return rotator.next(segment_type)
     data = gesture_data if gesture_data is not None else load_gestures()
     gid = data.get("segment_type_map", {}).get(segment_type, "talk_open")
-    for g in data.get("gestures", []):
-        if g["id"] == gid:
-            return g
-    return {"id": gid, "label_bn": gid, "duration_ms": 1600, "repeat": 1,
-            "arm_l_deg": [-30, -55], "arm_r_deg": [-55, -30],
-            "head_tilt_deg": 0, "bounce_px": 2, "lean_deg": 0}
+    return gesture_by_id(gid, data) or dict(_FALLBACK_GESTURE, id=gid,
+                                            label_bn=gid)
+
+
+def search_gestures(gesture_data, query="", category="", limit=60, offset=0):
+    """Search/filter/page the gesture library for the controller.
+    Query matches id, Bangla label, category and primitive."""
+    q = (query or "").strip().lower()
+    matches = []
+    for g in gesture_data.get("gestures", []):
+        if category and g.get("category") != category:
+            continue
+        if q and q not in " ".join(
+                str(g.get(k, "")) for k in
+                ("id", "label_bn", "category", "primitive")).lower():
+            continue
+        matches.append(g)
+    limit = max(1, min(int(limit or 60), 120))
+    offset = max(0, int(offset or 0))
+    page = matches[offset:offset + limit]
+    return {"total": len(matches), "offset": offset, "limit": limit,
+            "gestures": [{"id": g["id"],
+                          "label_bn": g.get("label_bn", g["id"]),
+                          "category": g.get("category", "")}
+                         for g in page]}
 
 
 def load_voices():
