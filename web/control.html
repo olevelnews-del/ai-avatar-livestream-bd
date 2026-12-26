@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>Live Controller</title>
+<style>
+  * { box-sizing: border-box; font-family: "Noto Sans Bengali", sans-serif; }
+  body { background: #0f172a; color: #e2e8f0; max-width: 860px; margin: 0 auto; padding: 20px; }
+  h1 { font-size: 24px; } h2 { font-size: 18px; margin: 22px 0 8px; color: #86efac; }
+  textarea, input { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #334155;
+    background: #1e293b; color: #fff; font-size: 16px; }
+  button { padding: 10px 16px; margin: 6px 6px 0 0; border: 0; border-radius: 10px;
+    background: #16a34a; color: #fff; font-size: 15px; cursor: pointer; }
+  button.warn { background: #dc2626; } button.ghost { background: #334155; }
+  .card { background: #1e293b; border-radius: 14px; padding: 14px; margin-top: 10px; }
+  .small { color: #94a3b8; font-size: 13px; }
+  li { margin: 4px 0; }
+</style>
+</head>
+<body>
+<h1>🎛️ Live Controller <span class="small">(মানুষ চালাবে — comment/order নিজে সামলান)</span></h1>
+<div class="card" id="status">লোড হচ্ছে…</div>
+
+<h2>এখনই বলাও (interrupt — চলতি কথা কেটে আগে বলবে)</h2>
+<textarea id="msg" rows="2" placeholder="যেমন: ধন্যবাদ! আপনার প্রশ্নের উত্তর দিচ্ছি…"></textarea>
+<button class="warn" onclick="sendMsg(true)">এখনই বলাও</button>
+<button onclick="sendMsg(false)">Queue-তে দাও (পরের segment-এর পর)</button>
+
+<h2>Comment থেকে FAQ উত্তর (auto-match)</h2>
+<input id="question" placeholder="Comment লিখুন: দাম কত? / delivery আছে? / order করবো">
+<button onclick="askFaq()">উত্তর queue-তে দাও</button>
+<div class="small" id="faqResult"></div>
+
+<h2>Stream control</h2>
+<button class="ghost" onclick="control('pause')">⏸ Pause</button>
+<button class="ghost" onclick="control('resume')">▶ Resume</button>
+<button class="ghost" onclick="control('next_product')">⏭ পরের পণ্য</button>
+<button class="ghost" onclick="control('clear_queue')">Queue খালি করো</button>
+<button class="ghost" onclick="control('reload')">Config reload</button>
+<div id="products"></div>
+
+<h2>Scene</h2>
+<button class="ghost" onclick="scene('avatar')">Avatar</button>
+<button class="ghost" onclick="scene('demo')">Demo</button>
+<button class="ghost" onclick="scene('faq')">FAQ</button>
+<button class="ghost" onclick="scene('order')">Order</button>
+
+<h2>Queue</h2>
+<div class="card"><ol id="queue"><li class="small">খালি</li></ol></div>
+<p class="small">Stage (OBS): <a href="/" style="color:#86efac">/</a> ·
+AI label সবসময় দেখাবে। Recording-কে live বলে চালাবেন না।
+Stock শেষ / দাম বদলালে stream বন্ধ করুন।</p>
+
+<script>
+const $ = id => document.getElementById(id);
+async function post(url, body) {
+  const r = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"},
+                              body: JSON.stringify(body)});
+  return r.json();
+}
+async function sendMsg(interrupt) {
+  const text = $("msg").value.trim();
+  if (!text) return;
+  $("msg").value = "";
+  await post("/api/enqueue", {text, interrupt});
+  refresh();
+}
+async function askFaq() {
+  const q = $("question").value.trim();
+  if (!q) return;
+  const r = await post("/api/faq", {question: q});
+  $("faqResult").textContent = r.matched
+    ? `মিলেছে: ${r.faq_id} — উত্তর queue-তে গেছে।`
+    : "কোনো FAQ মেলেনি — নিজে উত্তর দিন, বা config/faq.json-এ যোগ করুন।";
+  refresh();
+}
+async function control(action) { await post("/api/control", {action}); refresh(); }
+async function scene(s) { await post("/api/control", {action: "scene", scene: s}); }
+async function setProduct(id) {
+  await post("/api/control", {action: "set_product", product_id: id}); refresh();
+}
+async function refresh() {
+  try {
+    const st = await (await fetch("/api/state")).json();
+    const now = st.now_playing ? st.now_playing.text : "—";
+    $("status").innerHTML =
+      `<b>${st.paused ? "⏸ Paused" : "▶ চলছে"}</b> · পণ্য: ${st.product.name}` +
+      `<br><span class="small">এখন বলছে:</span> ${now}` +
+      `<br><span class="small">Queue: ${st.queue.length} · FAQ: ${st.faq_count}টা</span>`;
+    $("queue").innerHTML = st.queue.length
+      ? st.queue.map(q => `<li>[${q.kind} p${q.priority}] ${q.text}</li>`).join("")
+      : '<li class="small">খালি</li>';
+    $("products").innerHTML = st.products.map(p =>
+      `<button class="ghost" onclick="setProduct('${p.id}')">${p.name}</button>`).join("");
+  } catch (e) { $("status").textContent = "Server পাওয়া যাচ্ছে না — serve.py চলছে তো?"; }
+}
+refresh(); setInterval(refresh, 2000);
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+audio/*.mp3
+audio/manifest.json
+__pycache__/
+*.pyc
+.venv/
+.env
+*.key
+assets/prerendered/

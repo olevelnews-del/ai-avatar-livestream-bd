@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>AI Avatar Live Stage</title>
+<style>
+  * { box-sizing: border-box; margin: 0; font-family: "Noto Sans Bengali", sans-serif; }
+  body { background: #0f172a; color: #fff; width: 1280px; height: 720px; overflow: hidden; }
+  #stage { display: flex; height: 100%; }
+  #left { width: 42%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(160deg,#14532d,#0f172a); position: relative; }
+  #right { width: 58%; display: flex; flex-direction: column; padding: 28px; gap: 18px; }
+  #ailabel { position: absolute; top: 16px; left: 16px; background: #dc2626; padding: 6px 14px; border-radius: 999px; font-weight: 700; z-index: 4; }
+  #kind { position: absolute; top: 16px; right: 16px; background: rgba(255,255,255,.15); padding: 6px 14px; border-radius: 999px; z-index: 4; }
+  #avatar { width: 340px; height: 340px; }
+  #prerendered { display: none; width: 92%; max-height: 460px; border-radius: 20px; }
+  #subtitle { margin-top: 18px; padding: 0 24px; text-align: center; font-size: 24px; line-height: 1.5; min-height: 108px; }
+  #product { background: #fff; color: #111; border-radius: 20px; padding: 24px; }
+  #pname { font-size: 40px; font-weight: 800; }
+  #pprice { font-size: 34px; color: #15803d; font-weight: 800; margin-top: 8px; }
+  #poffer { font-size: 24px; margin-top: 6px; }
+  #demo { flex: 1; background: #1e293b; border: 3px dashed #475569; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 28px; text-align: center; padding: 20px; overflow: hidden; }
+  #demo video, #demo img { max-width: 100%; max-height: 100%; border-radius: 16px; }
+  #order { background: #16a34a; border-radius: 20px; padding: 22px; text-align: center; }
+  #order .big { font-size: 36px; font-weight: 800; }
+  #order .num { font-size: 44px; font-weight: 900; letter-spacing: 1px; }
+  body.scene-demo #left { display: none; }
+  body.scene-demo #right { width: 100%; }
+  body.scene-order #demo { display: none; }
+  #start { position: absolute; inset: 0; background: rgba(0,0,0,.78); display: flex; align-items: center; justify-content: center; font-size: 32px; cursor: pointer; z-index: 5; text-align: center; padding: 40px; }
+</style>
+</head>
+<body>
+<div id="ailabel">AI Avatar</div>
+<div id="kind"></div>
+<div id="stage">
+  <div id="left">
+    <svg id="avatar" viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="92" fill="#fde68a"/>
+      <circle cx="100" cy="92" r="62" fill="#fcd9b8"/>
+      <path d="M38 92a62 62 0 0 1 124 0l0-18a62 44 0 0 0-124 0z" fill="#1f2937"/>
+      <circle id="eyeL" cx="78" cy="96" r="6" fill="#111"/>
+      <circle id="eyeR" cx="122" cy="96" r="6" fill="#111"/>
+      <ellipse id="mouth" cx="100" cy="128" rx="16" ry="5" fill="#9a3412"/>
+      <path d="M52 196a52 34 0 0 1 96 0z" fill="#16a34a"/>
+    </svg>
+    <video id="prerendered" muted loop playsinline></video>
+    <div id="subtitle">শুরু করতে ক্লিক করুন</div>
+  </div>
+  <div id="right">
+    <div id="product">
+      <div id="pname">পণ্যের নাম</div>
+      <div id="pprice">দাম</div>
+      <div id="poffer">অফার</div>
+    </div>
+    <div id="demo">Demo video এখানে চলবে</div>
+    <div id="order">
+      <div class="big">Order করতে WhatsApp করুন</div>
+      <div class="num" id="wnum">01XXXXXXXXX</div>
+    </div>
+  </div>
+</div>
+<div id="start">Avatar live শুরু করতে ক্লিক করুন<br><small>OBS Browser Source-এ Interact করে একবার ক্লিক করুন</small></div>
+<audio id="voice" crossorigin="anonymous"></audio>
+<script>
+const $ = id => document.getElementById(id);
+const audio = $("voice");
+let started = false, paused = false, currentKind = "", timer = null;
+let audioCtx, analyser, samples, lastSceneSeq = 0, interruptBusy = false;
+
+function setScene(name) { document.body.className = "scene-" + (name || "avatar"); }
+
+function showProduct(p) {
+  if (!p) return;
+  $("pname").textContent = p.name || "";
+  $("pprice").textContent = p.price || "";
+  $("poffer").textContent = p.offer || "";
+  $("wnum").textContent = p.whatsapp || "";
+  if (p.demo_media) {
+    const isVideo = /\.(mp4|webm)$/i.test(p.demo_media);
+    $("demo").innerHTML = isVideo
+      ? `<video src="${p.demo_media}" autoplay muted loop playsinline></video>`
+      : `<img src="${p.demo_media}">`;
+  } else {
+    $("demo").textContent = p.demo_caption || "Demo video এখানে চলবে";
+  }
+  // SadTalker-style pre-rendered backend: clip replaces animated avatar
+  const pre = $("prerendered");
+  if (p.prerendered_video) {
+    if (!pre.src.endsWith(p.prerendered_video)) pre.src = p.prerendered_video;
+    pre.style.display = "block"; $("avatar").style.display = "none";
+    pre.play().catch(() => {});
+  } else {
+    pre.pause(); pre.style.display = "none"; $("avatar").style.display = "block";
+  }
+}
+
+async function playNext() {
+  if (!started || paused) return;
+  clearTimeout(timer);
+  let seg;
+  try { seg = await (await fetch("/api/next")).json(); }
+  catch (e) { timer = setTimeout(playNext, 2000); return; }
+  if (seg.paused) { paused = true; return; }
+  if (seg.wait) { timer = setTimeout(playNext, seg.wait * 1000); return; }
+  currentKind = seg.kind || "script";
+  $("ailabel").textContent = seg.stream_label || "AI Avatar";
+  $("kind").textContent = {script: "", faq: "প্রশ্নের উত্তর", message: "ঘোষণা"}[currentKind] || "";
+  showProduct(seg.product);
+  setScene(seg.scene);
+  $("subtitle").textContent = seg.text || "";
+  if (seg.audio) {
+    audio.src = seg.audio;
+    audio.play().catch(() => subtitleTimer(seg));
+  } else {
+    subtitleTimer(seg);  // TTS unavailable: honest subtitle-only mode
+  }
+}
+function subtitleTimer(seg) {
+  clearTimeout(timer);
+  timer = setTimeout(playNext, Math.max(3, seg.duration_est || 5) * 1000);
+}
+audio.addEventListener("ended", () => { timer = setTimeout(playNext, 600); });
+audio.addEventListener("error", () => { if (started && !paused) subtitleTimer({duration_est: 5}); });
+
+// Controller link: pause/resume, scene override, interrupt jump-the-queue
+setInterval(async () => {
+  if (!started) return;
+  try {
+    const st = await (await fetch("/api/state")).json();
+    if (st.paused && !paused) { paused = true; audio.pause(); clearTimeout(timer); }
+    if (!st.paused && paused) {
+      paused = false;
+      if (audio.src && !audio.ended && audio.currentTime > 0) audio.play().catch(() => {});
+      else playNext();
+    }
+    if (st.scene_override && st.scene_override.seq > lastSceneSeq) {
+      lastSceneSeq = st.scene_override.seq;
+      setScene(st.scene_override.scene);
+    }
+    const head = st.queue && st.queue[0];
+    if (head && head.priority >= 100 && !interruptBusy && !paused) {
+      interruptBusy = true;               // operator message cuts in now
+      audio.pause(); clearTimeout(timer);
+      await playNext();
+      interruptBusy = false;
+    }
+  } catch (e) { /* server restarting; keep looping */ }
+}, 800);
+
+function lipSync() {
+  requestAnimationFrame(lipSync);
+  let level = 0;
+  if (analyser && !audio.paused) {
+    analyser.getByteTimeDomainData(samples);
+    let sum = 0;
+    for (let i = 0; i < samples.length; i++) {
+      const v = (samples[i] - 128) / 128; sum += v * v;
+    }
+    level = Math.sqrt(sum / samples.length) * 3.2;   // RMS amplitude
+  }
+  $("mouth").setAttribute("ry", 4 + Math.min(1, level) * 13);
+  $("avatar").style.transform = `translateY(${Math.sin(Date.now() / 600) * 3}px)`;
+}
+setInterval(() => {
+  $("eyeL").setAttribute("r", 1.5); $("eyeR").setAttribute("r", 1.5);
+  setTimeout(() => { $("eyeL").setAttribute("r", 6); $("eyeR").setAttribute("r", 6); }, 140);
+}, 3400);
+
+$("start").addEventListener("click", () => {
+  $("start").style.display = "none";
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const src = audioCtx.createMediaElementSource(audio);
+  analyser = audioCtx.createAnalyser(); analyser.fftSize = 512;
+  samples = new Uint8Array(analyser.fftSize);
+  src.connect(analyser); analyser.connect(audioCtx.destination);
+  started = true;
+  lipSync();
+  playNext();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "1") setScene("avatar");
+  if (e.key === "2") setScene("demo");
+  if (e.key === "3") setScene("faq");
+  if (e.key === "4") setScene("order");
+  if (e.key.toLowerCase() === "n") { audio.pause(); playNext(); }
+  if (e.key === " ") { e.preventDefault(); audio.paused ? audio.play() : audio.pause(); }
+});
+fetch("/api/state").then(r => r.json()).then(st => {
+  showProduct(st.product);
+  $("ailabel").textContent = st.stream_label || "AI Avatar";
+}).catch(() => {});
+</script>
+</body>
+</html>
