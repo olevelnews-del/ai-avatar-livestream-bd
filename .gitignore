@@ -6,3 +6,10 @@ __pycache__/
 .env
 *.key
 assets/prerendered/
+
+# downloaded avatar models (licences: use in stream, not redistribute)
+assets/avatar/live2d/*
+assets/avatar/vrm/*
+assets/avatar/rocketbox/*
+assets/avatar/prerendered/*
+!assets/avatar/*/.gitkeep

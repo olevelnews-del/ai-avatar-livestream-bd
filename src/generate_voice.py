@@ -28,9 +28,14 @@ def main():
     if MANIFEST.exists():
         manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     failed = []
+    voices = core.load_voices()
     for seg in segments:
+        preset = core.voice_preset(core.segment_type(seg), voices)
+        rate = seg.get("rate", preset["rate"])
+        pitch = seg.get("pitch", preset["pitch"])
+        volume = seg.get("volume", preset["volume"])
         key = hashlib.sha256(
-            f"{catalog['voice']}|{catalog['rate']}|{seg['text']}".encode()
+            f"{catalog['voice']}|{rate}|{pitch}|{volume}|{seg['text']}".encode()
         ).hexdigest()[:12]
         filename = f"{seg['id']}.mp3"
         out = ROOT / "audio" / filename
@@ -40,8 +45,9 @@ def main():
         if force and out.exists():
             out.unlink()
         print(f"tts     {filename}  ({catalog['voice']})")
-        result = tts_cache.synthesize(seg["text"], catalog["voice"],
-                                      catalog["rate"], filename=filename)
+        result = tts_cache.synthesize(seg["text"], catalog["voice"], rate,
+                                      filename=filename, pitch=pitch,
+                                      volume=volume)
         if result is None:
             failed.append(filename)
             continue

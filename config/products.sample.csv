@@ -1,0 +1,4 @@
+id,name,price,offer,sizes,delivery,cod,whatsapp,keywords,faq_use,faq_delivery_note
+cocopeat-kit,কোকোপিট স্টার্টার কিট,দাম জানতে WhatsApp করুন,ঢাকায় ক্যাশ অন ডেলিভারি,স্টার্টার কিট,ঢাকায় COD; বাইরে WhatsApp-এ জানুন,yes,01XXXXXXXXX,কোকোপিট;cocopeat;kokopit;টব;গাছ,শুকনো কোকোপিটে পানি দিলে ফুলে ওঠে। টবে মাটির সাথে মিশিয়ে চারা বসান।,
+example-seeds,সবজি বীজ প্যাক (উদাহরণ),EXAMPLE_PRICE,EXAMPLE_OFFER,৫ ধরনের বীজ,EXAMPLE_DELIVERY,yes,01XXXXXXXXX,বীজ;seed;bij;সবজি,উদাহরণ: বীজ বোনার নিয়ম প্যাকেটে লেখা থাকে।,
+example-pot,টব (উদাহরণ),EXAMPLE_PRICE,EXAMPLE_OFFER,৮ ইঞ্চি;১০ ইঞ্চি;১২ ইঞ্চি,EXAMPLE_DELIVERY,yes,01XXXXXXXXX,টব;pot;tob,উদাহরণ: গাছের আকার অনুযায়ী টব বাছুন।,

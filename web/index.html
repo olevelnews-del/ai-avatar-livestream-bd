@@ -12,6 +12,8 @@
   #ailabel { position: absolute; top: 16px; left: 16px; background: #dc2626; padding: 6px 14px; border-radius: 999px; font-weight: 700; z-index: 4; }
   #kind { position: absolute; top: 16px; right: 16px; background: rgba(255,255,255,.15); padding: 6px 14px; border-radius: 999px; z-index: 4; }
   #avatar { width: 340px; height: 340px; }
+  #avatarWrap { display:flex; }
+  .arm { transform-box: fill-box; }
   #prerendered { display: none; width: 92%; max-height: 460px; border-radius: 20px; }
   #subtitle { margin-top: 18px; padding: 0 24px; text-align: center; font-size: 24px; line-height: 1.5; min-height: 108px; }
   #product { background: #fff; color: #111; border-radius: 20px; padding: 24px; }
@@ -34,7 +36,7 @@
 <div id="kind"></div>
 <div id="stage">
   <div id="left">
-    <svg id="avatar" viewBox="0 0 200 200">
+    <div id="avatarWrap"><svg id="avatar" viewBox="0 0 200 240">
       <circle cx="100" cy="100" r="92" fill="#fde68a"/>
       <circle cx="100" cy="92" r="62" fill="#fcd9b8"/>
       <path d="M38 92a62 62 0 0 1 124 0l0-18a62 44 0 0 0-124 0z" fill="#1f2937"/>
@@ -42,7 +44,9 @@
       <circle id="eyeR" cx="122" cy="96" r="6" fill="#111"/>
       <ellipse id="mouth" cx="100" cy="128" rx="16" ry="5" fill="#9a3412"/>
       <path d="M52 196a52 34 0 0 1 96 0z" fill="#16a34a"/>
-    </svg>
+      <g id="armL"><line x1="60" y1="168" x2="60" y2="222" stroke="#16a34a" stroke-width="17" stroke-linecap="round"/><circle cx="60" cy="226" r="11" fill="#fcd9b8"/></g>
+      <g id="armR"><line x1="140" y1="168" x2="140" y2="222" stroke="#16a34a" stroke-width="17" stroke-linecap="round"/><circle cx="140" cy="226" r="11" fill="#fcd9b8"/></g>
+    </svg></div>
     <video id="prerendered" muted loop playsinline></video>
     <div id="subtitle">শুরু করতে ক্লিক করুন</div>
   </div>
@@ -65,7 +69,7 @@
 const $ = id => document.getElementById(id);
 const audio = $("voice");
 let started = false, paused = false, currentKind = "", timer = null;
-let audioCtx, analyser, samples, lastSceneSeq = 0, interruptBusy = false;
+let audioCtx, analyser, samples, lastSceneSeq = 0, lastGestureSeq = 0, interruptBusy = false;
 
 function setScene(name) { document.body.className = "scene-" + (name || "avatar"); }
 
@@ -103,6 +107,7 @@ async function playNext() {
   if (seg.paused) { paused = true; return; }
   if (seg.wait) { timer = setTimeout(playNext, seg.wait * 1000); return; }
   currentKind = seg.kind || "script";
+  if (seg.gesture) playGesture(seg.gesture);
   $("ailabel").textContent = seg.stream_label || "AI Avatar";
   $("kind").textContent = {script: "", faq: "প্রশ্নের উত্তর", message: "ঘোষণা"}[currentKind] || "";
   showProduct(seg.product);
@@ -137,6 +142,10 @@ setInterval(async () => {
       lastSceneSeq = st.scene_override.seq;
       setScene(st.scene_override.scene);
     }
+    if (st.gesture_override && st.gesture_override.seq > lastGestureSeq) {
+      lastGestureSeq = st.gesture_override.seq;
+      playGesture(st.gesture_override.gesture);
+    }
     const head = st.queue && st.queue[0];
     if (head && head.priority >= 100 && !interruptBusy && !paused) {
       interruptBusy = true;               // operator message cuts in now
@@ -147,6 +156,26 @@ setInterval(async () => {
   } catch (e) { /* server restarting; keep looping */ }
 }, 800);
 
+// Gesture library (config/gestures.json): arm/head/body transforms per
+// segment type, e.g. hook=wave, price=point_price, cta=point_down.
+function playGesture(g) {
+  if (!g) return;
+  const dur = g.duration_ms || 1600;
+  const opts = {duration: dur, iterations: (g.repeat || 1) + 1,
+                direction: "alternate", easing: "ease-in-out"};
+  const arm = (id, from, to, sign, ox) => {
+    const el = $(id);
+    el.style.transformOrigin = ox + "px 168px";
+    el.animate([{transform: `rotate(${sign * from}deg)`},
+                {transform: `rotate(${sign * to}deg)`}], opts);
+  };
+  if (g.arm_l_deg) arm("armL", g.arm_l_deg[0], g.arm_l_deg[1], -1, 60);
+  if (g.arm_r_deg) arm("armR", g.arm_r_deg[0], g.arm_r_deg[1], 1, 140);
+  $("avatarWrap").animate(
+    [{transform: "rotate(0deg) translateY(0px)"},
+     {transform: `rotate(${g.lean_deg || 0}deg) translateY(-${g.bounce_px || 0}px)`}],
+    opts);
+}
 function lipSync() {
   requestAnimationFrame(lipSync);
   let level = 0;

@@ -39,6 +39,7 @@ class StreamState:
         self.queue = core.SegmentQueue()
         self.paused = False
         self.scene_override = None      # {"scene": str, "seq": int}
+        self.gesture_override = None    # {"gesture": {...}, "seq": int}
         self.seq = 0
         self.now_playing = None
         self.reload()
@@ -46,6 +47,10 @@ class StreamState:
     def reload(self):
         self.catalog = core.load_catalog()
         self.faq = core.load_faq()
+        self.gestures = core.load_gestures()
+        self.voices = core.load_voices()
+        self.kb = core.load_product_kb()
+        self.rotator = core.ChunkRotator()
         self.product_index = 0
         self.segment_index = 0
 
@@ -65,6 +70,10 @@ class StreamState:
         seg = dict(segment)
         seg.setdefault("id", uuid.uuid4().hex[:8])
         seg["kind"] = kind
+        seg["type"] = core.segment_type(seg) if kind != "message" else "message"
+        seg["gesture"] = core.gesture_for(seg["type"], self.gestures)
+        preset = core.voice_preset(seg["type"], self.voices)
+        seg["voice_preset"] = preset
         seg["product"] = self.card(product)
         seg["stream_label"] = self.catalog["stream_label"]
         seg["duration_est"] = core.estimate_duration(seg.get("text", ""))
@@ -74,7 +83,10 @@ class StreamState:
             audio_file = pre.name
         elif seg.get("text"):
             audio_file = tts_cache.synthesize(
-                seg["text"], self.catalog["voice"], self.catalog["rate"])
+                seg["text"], self.catalog["voice"],
+                seg.get("rate", preset["rate"]),
+                pitch=seg.get("pitch", preset["pitch"]),
+                volume=seg.get("volume", preset["volume"]))
         seg["audio"] = f"/audio/{audio_file}" if audio_file else None
         return seg
 
@@ -87,6 +99,21 @@ class StreamState:
                 self.now_playing = queued
                 return queued
             product = self.product
+            if product.get("use_script_library"):
+                # China-style chunk loop: hook->intro->demo->price->... with
+                # rotating lines, then rotate to the next product.
+                sequence = self.rotator.sequence()
+                category = sequence[self.segment_index % len(sequence)]
+                self.segment_index += 1
+                if self.segment_index >= len(sequence):
+                    self.segment_index = 0
+                    self.product_index = ((self.product_index + 1)
+                                          % len(self.catalog["products"]))
+                seg = self.rotator.next_chunk(category, product)
+                if seg is not None:
+                    decorated = self.decorate(seg, "script", product)
+                    self.now_playing = decorated
+                    return decorated
             segments = product.get("segments", [])
             if not segments:  # product without script: rotate onward
                 self.product_index = (self.product_index + 1) % len(self.catalog["products"])
@@ -118,6 +145,10 @@ class StreamState:
                 "now_playing": self.now_playing,
                 "queue": self.queue.peek_all(),
                 "faq_count": len(self.faq),
+                "kb_count": len(self.kb.get("products", [])),
+                "gestures": [{"id": g["id"], "label_bn": g.get("label_bn", g["id"])}
+                             for g in self.gestures.get("gestures", [])],
+                "gesture_override": self.gesture_override,
             }
 
 
@@ -175,6 +206,17 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.send_json({"queued": seg, "queue_len": len(STATE.queue)})
         if path == "/api/faq":
             question = (data.get("question") or "").strip()
+            # Product knowledge base first (13,000-product idea, scaled),
+            # then the general FAQ list.
+            hit = core.kb_search(question, STATE.kb,
+                                 current_product_id=STATE.product.get("id"))
+            if hit:
+                seg = STATE.enqueue(hit["answer"], core.PRIORITY_FAQ,
+                                    "faq", kind="faq")
+                return self.send_json({"matched": True, "faq_id": hit["matched"],
+                                       "source": "kb",
+                                       "product_id": hit["product_id"],
+                                       "score": hit["score"], "queued": seg})
             entry, score = core.faq_match(question, STATE.faq)
             if not entry:
                 return self.send_json({"matched": False,
@@ -206,6 +248,16 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     STATE.seq += 1
                     STATE.scene_override = {"scene": data.get("scene", "avatar"),
                                             "seq": STATE.seq}
+                elif action == "gesture":
+                    gid = data.get("gesture", "")
+                    match = [g for g in STATE.gestures.get("gestures", [])
+                             if g["id"] == gid]
+                    if not match:
+                        return self.send_json(
+                            {"error": f"unknown gesture {gid}"}, 400)
+                    STATE.seq += 1
+                    STATE.gesture_override = {"gesture": match[0],
+                                              "seq": STATE.seq}
                 elif action == "reload":
                     STATE.reload()
                 else:

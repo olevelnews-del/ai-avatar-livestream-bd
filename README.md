@@ -10,6 +10,26 @@ Ideas borrowed (architecture only, no code copied) from LiveTalking,
 Fay, Linly-Talker, SadTalker and gary-ai-live-avatar — see
 [docs/IDEAS-FROM.md](docs/IDEAS-FROM.md).
 
+## The 4 collections (China-style avatar system, free version)
+
+1. **Avatar + gestures** — animated avatar with lip-sync (mouth follows
+   voice) and a 48-gesture library (`config/gestures.json`) auto-played
+   per segment type + controller buttons. Free avatar sources collected
+   with licences (Live2D samples, VRoid/VRM, Rocketbox MIT, SadTalker/
+   MuseTalk lip-sync): [docs/AVATAR-COLLECTION.md](docs/AVATAR-COLLECTION.md)
+2. **Voice** — Edge TTS Bangla (Nabanita/Pradeep + bn-IN voices) with
+   per-segment delivery presets (`config/voices.json`); voice-clone
+   options researched honestly (none speaks Bangla yet):
+   [docs/VOICE-COLLECTION.md](docs/VOICE-COLLECTION.md)
+3. **Script chunks** — 112 rotating Bangla lines (hook/intro/demo/price/
+   trust/Q&A/CTA/urgency/transition/closing) in
+   `config/script-library.json`, no repeat until a category is exhausted;
+   enable per product with `"use_script_library": true`:
+   [docs/SCRIPT-LIBRARY.md](docs/SCRIPT-LIBRARY.md)
+4. **Product knowledge** — searchable product KB (the 13,000-product
+   idea, scaled) answering comments before the general FAQ; CSV import
+   for thousands of products: [docs/PRODUCT-KB.md](docs/PRODUCT-KB.md)
+
 ## Architecture
 
 ```
@@ -89,6 +109,12 @@ changing script text. Full OBS steps: [docs/OBS-SETUP.md](docs/OBS-SETUP.md).
 - `config/` — products/script/FAQ you edit · `assets/demo/` — demo media
 - `audio/` — generated MP3s (gitignored) · `tests/` — `python -m unittest`
 - `docs/IDEAS-FROM.md` — credits/licenses · `docs/OBS-SETUP.md` — OBS
+- `config/gestures.json` · `config/voices.json` ·
+  `config/script-library.json` · `config/product-kb.example.json` ·
+  `config/products.sample.csv` — the 4 collections
+- `src/import_products.py` — CSV → product KB ·
+  `src/install_avatar_assets.py` — avatar download guide/check
+- `assets/avatar/` — downloaded models go here (gitignored, not bundled)
 
 ## License
 

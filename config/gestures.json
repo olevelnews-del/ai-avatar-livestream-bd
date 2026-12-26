@@ -1,0 +1,837 @@
+{
+  "note": "Gesture library for the animated SVG stage. China-style avatars ship thousands of pre-made gestures; this is our free, editable starter set. Add rows freely - stage and controller read this file.",
+  "segment_type_map": {
+    "hook": "wave",
+    "intro": "present_open",
+    "demo": "hold_product_both",
+    "price": "point_price",
+    "trust": "thumbs_up",
+    "qa": "answer_point",
+    "faq": "answer_point",
+    "cta": "point_down",
+    "order": "point_down",
+    "urgency": "point_camera",
+    "transition": "wave",
+    "closing": "thank_you",
+    "message": "talk_open",
+    "script": "explain_both"
+  },
+  "gestures": [
+    {
+      "id": "idle",
+      "label_bn": "সাধারণ দাঁড়ানো",
+      "duration_ms": 2400,
+      "repeat": 0,
+      "arm_l_deg": [
+        -8,
+        -4
+      ],
+      "arm_r_deg": [
+        -8,
+        -4
+      ],
+      "head_tilt_deg": 0,
+      "bounce_px": 2,
+      "lean_deg": 0
+    },
+    {
+      "id": "wave",
+      "label_bn": "হাত নেড়ে স্বাগত",
+      "duration_ms": 1600,
+      "repeat": 3,
+      "arm_l_deg": [
+        -10,
+        -10
+      ],
+      "arm_r_deg": [
+        -150,
+        -115
+      ],
+      "head_tilt_deg": 3,
+      "bounce_px": 3,
+      "lean_deg": 0
+    },
+    {
+      "id": "wave_both",
+      "label_bn": "দুই হাত নাড়া",
+      "duration_ms": 1600,
+      "repeat": 3,
+      "arm_l_deg": [
+        -140,
+        -110
+      ],
+      "arm_r_deg": [
+        -140,
+        -110
+      ],
+      "head_tilt_deg": 0,
+      "bounce_px": 4,
+      "lean_deg": 0
+    },
+    {
+      "id": "welcome_bow",
+      "label_bn": "স্বাগত নমস্কার/ঝোঁক",
+      "duration_ms": 1800,
+      "repeat": 1,
+      "arm_l_deg": [
+        -20,
+        -35
+      ],
+      "arm_r_deg": [
+        -20,
+        -35
+      ],
+      "head_tilt_deg": 6,
+      "bounce_px": 0,
+      "lean_deg": 7
+    },
+    {
+      "id": "point_product",
+      "label_bn": "পণ্যের দিকে দেখানো",
+      "duration_ms": 2000,
+      "repeat": 2,
+      "arm_l_deg": [
+        -10,
+        -10
+      ],
+      "arm_r_deg": [
+        -80,
+        -88
+      ],
+      "head_tilt_deg": -3,
+      "bounce_px": 2,
+      "lean_deg": -3
+    },
+    {
+      "id": "point_price",
+      "label_bn": "দামের কার্ড দেখানো",
+      "duration_ms": 2000,
+      "repeat": 2,
+      "arm_l_deg": [
+        -75,
+        -85
+      ],
+      "arm_r_deg": [
+        -10,
+        -10
+      ],
+      "head_tilt_deg": 3,
+      "bounce_px": 2,
+      "lean_deg": 3
+    },
+    {
+      "id": "point_down",
+      "label_bn": "নিচে WhatsApp দেখানো",
+      "duration_ms": 1400,
+      "repeat": 3,
+      "arm_l_deg": [
+        -35,
+        -55
+      ],
+      "arm_r_deg": [
+        -35,
+        -55
+      ],
+      "head_tilt_deg": 5,
+      "bounce_px": 3,
+      "lean_deg": 0
+    },
+    {
+      "id": "point_up",
+      "label_bn": "উপরে দেখানো",
+      "duration_ms": 1600,
+      "repeat": 2,
+      "arm_l_deg": [
+        -10,
+        -10
+      ],
+      "arm_r_deg": [
+        -160,
+        -170
+      ],
+      "head_tilt_deg": -4,
+      "bounce_px": 2,
+      "lean_deg": 0
+    },
+    {
+      "id": "point_camera",
+      "label_bn": "দর্শকের দিকে দেখানো",
+      "duration_ms": 1600,
+      "repeat": 2,
+      "arm_l_deg": [
+        -55,
+        -65
+      ],
+      "arm_r_deg": [
+        -55,
+        -65
+      ],
+      "head_tilt_deg": 0,
+      "bounce_px": 2,
+      "lean_deg": 0
+    },
+    {
+      "id": "thumbs_up",
+      "label_bn": "থাম্বস আপ",
+      "duration_ms": 1500,
+      "repeat": 2,
+      "arm_l_deg": [
+        -10,
+        -10
+      ],
+      "arm_r_deg": [
+        -95,
+        -105
+      ],
+      "head_tilt_deg": -3,
+      "bounce_px": 4,
+      "lean_deg": 0
+    },
+    {
+      "id": "thumbs_up_both",
+      "label_bn": "দুই থাম্বস আপ",
+      "duration_ms": 1500,
+      "repeat": 2,
+      "arm_l_deg": [
+        -100,
+        -110
+      ],
+      "arm_r_deg": [
+        -100,
+        -110
+      ],
+      "head_tilt_deg": 0,
+      "bounce_px": 5,
+      "lean_deg": 0
+    },
+    {
+      "id": "count_one",
+      "label_bn": "এক আঙুল গণনা",
+      "duration_ms": 1200,
+      "repeat": 1,
+      "arm_l_deg": [
+        -10,
+        -10
+      ],
+      "arm_r_deg": [
+        -120,
+        -125
+      ],
+      "head_tilt_deg": 0,
+      "bounce_px": 2,
+      "lean_deg": 0
+    },
+    {
+      "id": "count_two",
+      "label_bn": "দুই আঙুল গণনা",
+      "duration_ms": 1200,
+      "repeat": 1,
+      "arm_l_deg": [
+        -10,
+        -10
+      ],
+      "arm_r_deg": [
+        -125,
+        -130
+      ],
+      "head_tilt_deg": 0,
+      "bounce_px": 2,
+      "lean_deg": 0
+    },
+    {
+      "id": "count_three",
+      "label_bn": "তিন আঙুল গণনা",
+      "duration_ms": 1200,
+      "repeat": 1,
+      "arm_l_deg": [
+        -10,
+        -10
+      ],
+      "arm_r_deg": [
+        -130,
+        -135
+      ],
+      "head_tilt_deg": 0,
+      "bounce_px": 2,
+      "lean_deg": 0
+    },
+    {
+      "id": "hold_product_left",
+      "label_bn": "বাম হাতে পণ্য ধরা",
+      "duration_ms": 2600,
+      "repeat": 0,
+      "arm_l_deg": [
+        -70,
+        -75
+      ],
+      "arm_r_deg": [
+        -25,
+        -35
+      ],
+      "head_tilt_deg": -3,
+      "bounce_px": 2,
+      "lean_deg": -2
+    },
+    {
+      "id": "hold_product_right",
+      "label_bn": "ডান হাতে পণ্য ধরা",
+      "duration_ms": 2600,
+      "repeat": 0,
+      "arm_l_deg": [
+        -25,
+        -35
+      ],
+      "arm_r_deg": [
+        -70,
+        -75
+      ],
+      "head_tilt_deg": 3,
+      "bounce_px": 2,
+      "lean_deg": 2
+    },
+    {
+      "id": "hold_product_both",
+      "label_bn": "দুই হাতে পণ্য ধরা",
+      "duration_ms": 2600,
+      "repeat": 0,
+      "arm_l_deg": [
+        -60,
+        -68
+      ],
+      "arm_r_deg": [
+        -60,
+        -68
+      ],
+      "head_tilt_deg": 0,
+      "bounce_px": 3,
+      "lean_deg": 0
+    },
+    {
+      "id": "present_open",
+      "label_bn": "দুই হাত খুলে উপস্থাপন",
+      "duration_ms": 2200,
+      "repeat": 1,
+      "arm_l_deg": [
+        -70,
+        -95
+      ],
+      "arm_r_deg": [
+        -70,
+        -95
+      ],
+      "head_tilt_deg": 0,
+      "bounce_px": 3,
+      "lean_deg": 0
+    },
+    {
+      "id": "explain_left",
+      "label_bn": "বাম হাতে বোঝানো",
+      "duration_ms": 1800,
+      "repeat": 2,
+      "arm_l_deg": [
+        -45,
+        -75
+      ],
+      "arm_r_deg": [
+        -10,
+        -10
+      ],
+      "head_tilt_deg": -2,
+      "bounce_px": 2,
+      "lean_deg": 0
+    },
+    {
+      "id": "explain_right",
+      "label_bn": "ডান হাতে বোঝানো",
+      "duration_ms": 1800,
+      "repeat": 2,
+      "arm_l_deg": [
+        -10,
+        -10
+      ],
+      "arm_r_deg": [
+        -45,
+        -75
+      ],
+      "head_tilt_deg": 2,
+      "bounce_px": 2,
+      "lean_deg": 0
+    },
+    {
+      "id": "explain_both",
+      "label_bn": "দুই হাতে বোঝানো",
+      "duration_ms": 1800,
+      "repeat": 2,
+      "arm_l_deg": [
+        -40,
+        -70
+      ],
+      "arm_r_deg": [
+        -70,
+        -40
+      ],
+      "head_tilt_deg": 0,
+      "bounce_px": 3,
+      "lean_deg": 0
+    },
+    {
+      "id": "talk_open",
+      "label_bn": "কথা বলার সাধারণ ভঙ্গি",
+      "duration_ms": 1600,
+      "repeat": 2,
+      "arm_l_deg": [
+        -30,
+        -55
+      ],
+      "arm_r_deg": [
+        -55,
+        -30
+      ],
+      "head_tilt_deg": 2,
+      "bounce_px": 2,
+      "lean_deg": 0
+    },
+    {
+      "id": "nod_yes",
+      "label_bn": "মাথা নেড়ে হ্যাঁ",
+      "duration_ms": 1400,
+      "repeat": 3,
+      "arm_l_deg": [
+        -10,
+        -10
+      ],
+      "arm_r_deg": [
+        -10,
+        -10
+      ],
+      "head_tilt_deg": 7,
+      "bounce_px": 1,
+      "lean_deg": 4
+    },
+    {
+      "id": "shake_no",
+      "label_bn": "মাথা নেড়ে না",
+      "duration_ms": 1400,
+      "repeat": 3,
+      "arm_l_deg": [
+        -15,
+        -15
+      ],
+      "arm_r_deg": [
+        -15,
+        -15
+      ],
+      "head_tilt_deg": -7,
+      "bounce_px": 1,
+      "lean_deg": 0
+    },
+    {
+      "id": "think",
+      "label_bn": "ভাবার ভঙ্গি",
+      "duration_ms": 2200,
+      "repeat": 1,
+      "arm_l_deg": [
+        -10,
+        -10
+      ],
+      "arm_r_deg": [
+        -115,
+        -125
+      ],
+      "head_tilt_deg": 6,
+      "bounce_px": 0,
+      "lean_deg": 2
+    },
+    {
+      "id": "surprise",
+      "label_bn": "অবাক হওয়া",
+      "duration_ms": 1300,
+      "repeat": 1,
+      "arm_l_deg": [
+        -120,
+        -140
+      ],
+      "arm_r_deg": [
+        -120,
+        -140
+      ],
+      "head_tilt_deg": -5,
+      "bounce_px": 6,
+      "lean_deg": 0
+    },
+    {
+      "id": "happy_clap",
+      "label_bn": "খুশিতে তালি",
+      "duration_ms": 1500,
+      "repeat": 4,
+      "arm_l_deg": [
+        -60,
+        -35
+      ],
+      "arm_r_deg": [
+        -60,
+        -35
+      ],
+      "head_tilt_deg": 0,
+      "bounce_px": 5,
+      "lean_deg": 0
+    },
+    {
+      "id": "celebrate",
+      "label_bn": "উদযাপন",
+      "duration_ms": 1800,
+      "repeat": 2,
+      "arm_l_deg": [
+        -160,
+        -140
+      ],
+      "arm_r_deg": [
+        -160,
+        -140
+      ],
+      "head_tilt_deg": 0,
+      "bounce_px": 8,
+      "lean_deg": 0
+    },
+    {
+      "id": "heart_hands",
+      "label_bn": "ভালোবাসার ভঙ্গি",
+      "duration_ms": 2000,
+      "repeat": 1,
+      "arm_l_deg": [
+        -95,
+        -80
+      ],
+      "arm_r_deg": [
+        -95,
+        -80
+      ],
+      "head_tilt_deg": 3,
+      "bounce_px": 3,
+      "lean_deg": 0
+    },
+    {
+      "id": "please",
+      "label_bn": "অনুরোধের ভঙ্গি",
+      "duration_ms": 2000,
+      "repeat": 1,
+      "arm_l_deg": [
+        -50,
+        -58
+      ],
+      "arm_r_deg": [
+        -50,
+        -58
+      ],
+      "head_tilt_deg": 5,
+      "bounce_px": 1,
+      "lean_deg": 4
+    },
+    {
+      "id": "thank_you",
+      "label_bn": "ধন্যবাদ ভঙ্গি",
+      "duration_ms": 2000,
+      "repeat": 1,
+      "arm_l_deg": [
+        -45,
+        -55
+      ],
+      "arm_r_deg": [
+        -45,
+        -55
+      ],
+      "head_tilt_deg": 6,
+      "bounce_px": 1,
+      "lean_deg": 6
+    },
+    {
+      "id": "listen",
+      "label_bn": "শোনার ভঙ্গি",
+      "duration_ms": 2200,
+      "repeat": 1,
+      "arm_l_deg": [
+        -10,
+        -10
+      ],
+      "arm_r_deg": [
+        -130,
+        -138
+      ],
+      "head_tilt_deg": 8,
+      "bounce_px": 0,
+      "lean_deg": 3
+    },
+    {
+      "id": "question",
+      "label_bn": "প্রশ্নের ভঙ্গি",
+      "duration_ms": 1800,
+      "repeat": 2,
+      "arm_l_deg": [
+        -80,
+        -95
+      ],
+      "arm_r_deg": [
+        -10,
+        -10
+      ],
+      "head_tilt_deg": -6,
+      "bounce_px": 2,
+      "lean_deg": 0
+    },
+    {
+      "id": "answer_point",
+      "label_bn": "উত্তর দিতে দেখানো",
+      "duration_ms": 1800,
+      "repeat": 2,
+      "arm_l_deg": [
+        -10,
+        -10
+      ],
+      "arm_r_deg": [
+        -85,
+        -95
+      ],
+      "head_tilt_deg": 2,
+      "bounce_px": 2,
+      "lean_deg": 0
+    },
+    {
+      "id": "show_size_small",
+      "label_bn": "ছোট আকার দেখানো",
+      "duration_ms": 1800,
+      "repeat": 1,
+      "arm_l_deg": [
+        -55,
+        -60
+      ],
+      "arm_r_deg": [
+        -55,
+        -60
+      ],
+      "head_tilt_deg": 0,
+      "bounce_px": 1,
+      "lean_deg": 0
+    },
+    {
+      "id": "show_size_big",
+      "label_bn": "বড় আকার দেখানো",
+      "duration_ms": 2000,
+      "repeat": 1,
+      "arm_l_deg": [
+        -95,
+        -115
+      ],
+      "arm_r_deg": [
+        -95,
+        -115
+      ],
+      "head_tilt_deg": 0,
+      "bounce_px": 3,
+      "lean_deg": 0
+    },
+    {
+      "id": "weigh_hands",
+      "label_bn": "ওজন তুলনা",
+      "duration_ms": 2000,
+      "repeat": 2,
+      "arm_l_deg": [
+        -65,
+        -50
+      ],
+      "arm_r_deg": [
+        -50,
+        -65
+      ],
+      "head_tilt_deg": 3,
+      "bounce_px": 2,
+      "lean_deg": 0
+    },
+    {
+      "id": "pour_demo",
+      "label_bn": "ঢালার demo ভঙ্গি",
+      "duration_ms": 2200,
+      "repeat": 2,
+      "arm_l_deg": [
+        -10,
+        -10
+      ],
+      "arm_r_deg": [
+        -90,
+        -115
+      ],
+      "head_tilt_deg": 4,
+      "bounce_px": 1,
+      "lean_deg": 3
+    },
+    {
+      "id": "mix_demo",
+      "label_bn": "মেশানোর demo ভঙ্গি",
+      "duration_ms": 2000,
+      "repeat": 3,
+      "arm_l_deg": [
+        -60,
+        -85
+      ],
+      "arm_r_deg": [
+        -85,
+        -60
+      ],
+      "head_tilt_deg": 3,
+      "bounce_px": 2,
+      "lean_deg": 0
+    },
+    {
+      "id": "water_demo",
+      "label_bn": "পানি দেওয়ার ভঙ্গি",
+      "duration_ms": 2200,
+      "repeat": 2,
+      "arm_l_deg": [
+        -70,
+        -95
+      ],
+      "arm_r_deg": [
+        -10,
+        -10
+      ],
+      "head_tilt_deg": 4,
+      "bounce_px": 1,
+      "lean_deg": -3
+    },
+    {
+      "id": "phone_call",
+      "label_bn": "ফোন/WhatsApp ইশারা",
+      "duration_ms": 1800,
+      "repeat": 2,
+      "arm_l_deg": [
+        -10,
+        -10
+      ],
+      "arm_r_deg": [
+        -140,
+        -150
+      ],
+      "head_tilt_deg": 6,
+      "bounce_px": 2,
+      "lean_deg": 0
+    },
+    {
+      "id": "write_order",
+      "label_bn": "order লেখার ভঙ্গি",
+      "duration_ms": 2000,
+      "repeat": 2,
+      "arm_l_deg": [
+        -55,
+        -65
+      ],
+      "arm_r_deg": [
+        -70,
+        -90
+      ],
+      "head_tilt_deg": 6,
+      "bounce_px": 1,
+      "lean_deg": 4
+    },
+    {
+      "id": "delivery_truck",
+      "label_bn": "ডেলিভারির ইশারা",
+      "duration_ms": 2000,
+      "repeat": 2,
+      "arm_l_deg": [
+        -80,
+        -100
+      ],
+      "arm_r_deg": [
+        -35,
+        -55
+      ],
+      "head_tilt_deg": -2,
+      "bounce_px": 3,
+      "lean_deg": -2
+    },
+    {
+      "id": "cash_cod",
+      "label_bn": "ক্যাশ অন ডেলিভারি ইশারা",
+      "duration_ms": 1800,
+      "repeat": 2,
+      "arm_l_deg": [
+        -65,
+        -80
+      ],
+      "arm_r_deg": [
+        -65,
+        -80
+      ],
+      "head_tilt_deg": 2,
+      "bounce_px": 3,
+      "lean_deg": 0
+    },
+    {
+      "id": "stop_wait",
+      "label_bn": "একটু অপেক্ষা করুন",
+      "duration_ms": 1600,
+      "repeat": 1,
+      "arm_l_deg": [
+        -90,
+        -95
+      ],
+      "arm_r_deg": [
+        -90,
+        -95
+      ],
+      "head_tilt_deg": 0,
+      "bounce_px": 1,
+      "lean_deg": 0
+    },
+    {
+      "id": "come_closer",
+      "label_bn": "কাছে আসুন ইশারা",
+      "duration_ms": 1600,
+      "repeat": 3,
+      "arm_l_deg": [
+        -70,
+        -45
+      ],
+      "arm_r_deg": [
+        -70,
+        -45
+      ],
+      "head_tilt_deg": 3,
+      "bounce_px": 3,
+      "lean_deg": 2
+    },
+    {
+      "id": "goodbye",
+      "label_bn": "বিদায় হাত নাড়া",
+      "duration_ms": 1800,
+      "repeat": 3,
+      "arm_l_deg": [
+        -10,
+        -10
+      ],
+      "arm_r_deg": [
+        -145,
+        -115
+      ],
+      "head_tilt_deg": 3,
+      "bounce_px": 2,
+      "lean_deg": 0
+    },
+    {
+      "id": "bow_thanks",
+      "label_bn": "ঝুঁকে ধন্যবাদ",
+      "duration_ms": 2000,
+      "repeat": 1,
+      "arm_l_deg": [
+        -25,
+        -40
+      ],
+      "arm_r_deg": [
+        -25,
+        -40
+      ],
+      "head_tilt_deg": 7,
+      "bounce_px": 0,
+      "lean_deg": 9
+    }
+  ]
+}

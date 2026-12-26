@@ -1,0 +1,140 @@
+{
+  "note": "Edge TTS voices (free, unofficial endpoint) + per-segment-type delivery presets. Pitch format is edge-tts style, e.g. +4Hz.",
+  "default_voice": "bn-BD-NabanitaNeural",
+  "voices": [
+    {
+      "id": "bn-BD-NabanitaNeural",
+      "name": "Nabanita",
+      "locale": "bn-BD",
+      "gender": "female",
+      "accent": "Bangladesh",
+      "recommended": true
+    },
+    {
+      "id": "bn-BD-PradeepNeural",
+      "name": "Pradeep",
+      "locale": "bn-BD",
+      "gender": "male",
+      "accent": "Bangladesh",
+      "recommended": true
+    },
+    {
+      "id": "bn-IN-TanishaaNeural",
+      "name": "Tanishaa",
+      "locale": "bn-IN",
+      "gender": "female",
+      "accent": "Kolkata (India)",
+      "recommended": false
+    },
+    {
+      "id": "bn-IN-BashkarNeural",
+      "name": "Bashkar",
+      "locale": "bn-IN",
+      "gender": "male",
+      "accent": "Kolkata (India)",
+      "recommended": false
+    },
+    {
+      "id": "en-US-JennyNeural",
+      "name": "Jenny",
+      "locale": "en-US",
+      "gender": "female",
+      "accent": "US English (English lines only)",
+      "recommended": false
+    },
+    {
+      "id": "en-US-GuyNeural",
+      "name": "Guy",
+      "locale": "en-US",
+      "gender": "male",
+      "accent": "US English (English lines only)",
+      "recommended": false
+    }
+  ],
+  "presets": {
+    "hook": {
+      "rate": "+8%",
+      "pitch": "+4Hz",
+      "volume": "+0%",
+      "why": "energetic opening"
+    },
+    "intro": {
+      "rate": "+0%",
+      "pitch": "+0Hz",
+      "volume": "+0%",
+      "why": "clear product intro"
+    },
+    "demo": {
+      "rate": "-4%",
+      "pitch": "+0Hz",
+      "volume": "+0%",
+      "why": "slow enough to follow the demo"
+    },
+    "price": {
+      "rate": "-6%",
+      "pitch": "-2Hz",
+      "volume": "+0%",
+      "why": "price must be heard clearly"
+    },
+    "trust": {
+      "rate": "-4%",
+      "pitch": "-2Hz",
+      "volume": "+0%",
+      "why": "calm, believable"
+    },
+    "qa": {
+      "rate": "+0%",
+      "pitch": "+2Hz",
+      "volume": "+0%",
+      "why": "friendly answer"
+    },
+    "faq": {
+      "rate": "+0%",
+      "pitch": "+2Hz",
+      "volume": "+0%",
+      "why": "friendly answer"
+    },
+    "cta": {
+      "rate": "+10%",
+      "pitch": "+6Hz",
+      "volume": "+0%",
+      "why": "urgent order call"
+    },
+    "order": {
+      "rate": "+10%",
+      "pitch": "+6Hz",
+      "volume": "+0%",
+      "why": "urgent order call"
+    },
+    "urgency": {
+      "rate": "+12%",
+      "pitch": "+6Hz",
+      "volume": "+0%",
+      "why": "fast, only with a real deadline/stock fact"
+    },
+    "transition": {
+      "rate": "+4%",
+      "pitch": "+2Hz",
+      "volume": "+0%",
+      "why": "keep energy between products"
+    },
+    "closing": {
+      "rate": "-4%",
+      "pitch": "+0Hz",
+      "volume": "+0%",
+      "why": "warm closing"
+    },
+    "message": {
+      "rate": "+0%",
+      "pitch": "+0Hz",
+      "volume": "+0%",
+      "why": "operator message, neutral"
+    },
+    "script": {
+      "rate": "+0%",
+      "pitch": "+0Hz",
+      "volume": "+0%",
+      "why": "default"
+    }
+  }
+}

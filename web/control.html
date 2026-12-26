@@ -45,6 +45,9 @@
 <button class="ghost" onclick="scene('faq')">FAQ</button>
 <button class="ghost" onclick="scene('order')">Order</button>
 
+<h2>Gesture (avatar-এর হাতের ভঙ্গি)</h2>
+<div id="gestures"><span class="small">লোড হচ্ছে…</span></div>
+
 <h2>Queue</h2>
 <div class="card"><ol id="queue"><li class="small">খালি</li></ol></div>
 <p class="small">Stage (OBS): <a href="/" style="color:#86efac">/</a> ·
@@ -76,6 +79,7 @@ async function askFaq() {
 }
 async function control(action) { await post("/api/control", {action}); refresh(); }
 async function scene(s) { await post("/api/control", {action: "scene", scene: s}); }
+async function gesture(id) { await post("/api/control", {action: "gesture", gesture: id}); }
 async function setProduct(id) {
   await post("/api/control", {action: "set_product", product_id: id}); refresh();
 }
@@ -92,6 +96,8 @@ async function refresh() {
       : '<li class="small">খালি</li>';
     $("products").innerHTML = st.products.map(p =>
       `<button class="ghost" onclick="setProduct('${p.id}')">${p.name}</button>`).join("");
+    if (st.gestures) $("gestures").innerHTML = st.gestures.map(g =>
+      `<button class="ghost" onclick="gesture('${g.id}')">${g.label_bn}</button>`).join("");
   } catch (e) { $("status").textContent = "Server পাওয়া যাচ্ছে না — serve.py চলছে তো?"; }
 }
 refresh(); setInterval(refresh, 2000);

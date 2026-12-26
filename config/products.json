@@ -1,1 +1,67 @@
-{"products":[{"demo_caption":"আসল পণ্যের demo video এখানে চলবে","demo_media":"","id":"cocopeat-kit","name":"কোকোপিট স্টার্টার কিট","offer":"ঢাকায় ক্যাশ অন ডেলিভারি","prerendered_video":"","price":"দাম জানতে WhatsApp করুন","segments":[{"id":"coco-hook","scene":"avatar","text":"আসসালামু আলাইকুম! বারান্দার গাছ মরে যাচ্ছে? মাটি শক্ত হয়ে পানি ধরে রাখতে পারছে না? আজকের live-এ এর সহজ সমাধান দেখাবো।"},{"id":"coco-intro","scene":"avatar","text":"এটা আমাদের কোকোপিট স্টার্টার কিট। কোকোপিট পানি ধরে রাখে, শিকড়ে বাতাস যায়, গাছ দ্রুত বড় হয়।"},{"id":"coco-demo","scene":"demo","text":"এবার demo দেখুন। শুকনো ব্লকে পানি দিলেই ফুলে ওঠে। টবে কোকোপিট আর মাটি মিশিয়ে চারা বসালেই হলো।"},{"id":"coco-price","scene":"avatar","text":"দাম আর অফার জানতে পর্দায় দেওয়া WhatsApp নম্বরে মেসেজ করুন। ঢাকায় ক্যাশ অন ডেলিভারি, পণ্য হাতে পেয়ে টাকা দিন।"},{"id":"coco-order","scene":"order","text":"Order করতে এখনই WhatsApp করুন। নাম, ঠিকানা আর মোবাইল নম্বর পাঠালেই আমরা confirm করে দেবো। ধন্যবাদ, live-এ থাকুন।"}],"whatsapp":"01XXXXXXXXX"},{"demo_caption":"দ্বিতীয় পণ্যের demo এখানে চলবে","demo_media":"","id":"example-product-2","name":"দ্বিতীয় পণ্য (উদাহরণ — নিজের পণ্য বসান)","offer":"স্টক থাকা পর্যন্ত","prerendered_video":"","price":"দাম জানতে WhatsApp করুন","segments":[{"id":"p2-hook","scene":"avatar","text":"এবার দেখুন আমাদের দ্বিতীয় পণ্য। বিস্তারিত জানতে comment করুন, আমরা উত্তর দেবো।"},{"id":"p2-order","scene":"order","text":"Order করতে WhatsApp করুন। নাম, ঠিকানা আর মোবাইল নম্বর পাঠালেই হবে।"}],"whatsapp":"01XXXXXXXXX"}],"rate":"+0%","stream_label":"AI Avatar","voice":"bn-BD-NabanitaNeural"}
+{
+  "products": [
+    {
+      "demo_caption": "আসল পণ্যের demo video এখানে চলবে",
+      "demo_media": "",
+      "id": "cocopeat-kit",
+      "name": "কোকোপিট স্টার্টার কিট",
+      "offer": "ঢাকায় ক্যাশ অন ডেলিভারি",
+      "prerendered_video": "",
+      "price": "দাম জানতে WhatsApp করুন",
+      "segments": [
+        {
+          "id": "coco-hook",
+          "scene": "avatar",
+          "text": "আসসালামু আলাইকুম! বারান্দার গাছ মরে যাচ্ছে? মাটি শক্ত হয়ে পানি ধরে রাখতে পারছে না? আজকের live-এ এর সহজ সমাধান দেখাবো।"
+        },
+        {
+          "id": "coco-intro",
+          "scene": "avatar",
+          "text": "এটা আমাদের কোকোপিট স্টার্টার কিট। কোকোপিট পানি ধরে রাখে, শিকড়ে বাতাস যায়, গাছ দ্রুত বড় হয়।"
+        },
+        {
+          "id": "coco-demo",
+          "scene": "demo",
+          "text": "এবার demo দেখুন। শুকনো ব্লকে পানি দিলেই ফুলে ওঠে। টবে কোকোপিট আর মাটি মিশিয়ে চারা বসালেই হলো।"
+        },
+        {
+          "id": "coco-price",
+          "scene": "avatar",
+          "text": "দাম আর অফার জানতে পর্দায় দেওয়া WhatsApp নম্বরে মেসেজ করুন। ঢাকায় ক্যাশ অন ডেলিভারি, পণ্য হাতে পেয়ে টাকা দিন।"
+        },
+        {
+          "id": "coco-order",
+          "scene": "order",
+          "text": "Order করতে এখনই WhatsApp করুন। নাম, ঠিকানা আর মোবাইল নম্বর পাঠালেই আমরা confirm করে দেবো। ধন্যবাদ, live-এ থাকুন।"
+        }
+      ],
+      "whatsapp": "01XXXXXXXXX"
+    },
+    {
+      "demo_caption": "দ্বিতীয় পণ্যের demo এখানে চলবে",
+      "demo_media": "",
+      "id": "example-product-2",
+      "name": "দ্বিতীয় পণ্য (উদাহরণ — নিজের পণ্য বসান)",
+      "offer": "স্টক থাকা পর্যন্ত",
+      "prerendered_video": "",
+      "price": "দাম জানতে WhatsApp করুন",
+      "segments": [
+        {
+          "id": "p2-hook",
+          "scene": "avatar",
+          "text": "এবার দেখুন আমাদের দ্বিতীয় পণ্য। বিস্তারিত জানতে comment করুন, আমরা উত্তর দেবো।"
+        },
+        {
+          "id": "p2-order",
+          "scene": "order",
+          "text": "Order করতে WhatsApp করুন। নাম, ঠিকানা আর মোবাইল নম্বর পাঠালেই হবে।"
+        }
+      ],
+      "whatsapp": "01XXXXXXXXX",
+      "use_script_library": true
+    }
+  ],
+  "rate": "+0%",
+  "stream_label": "AI Avatar",
+  "voice": "bn-BD-NabanitaNeural"
+}

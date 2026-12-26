@@ -137,7 +137,223 @@ def all_segments(catalog, faq_entries):
     for product in catalog["products"]:
         for seg in product.get("segments", []):
             out.append(dict(seg, product_id=product.get("id", "")))
+        if product.get("use_script_library"):
+            out.extend(library_segments(product))
     for entry in faq_entries:
         out.append({"id": "faq-" + entry["id"], "scene": entry.get("scene", "faq"),
                     "text": entry["answer"], "product_id": ""})
     return out
+
+
+# ---------------------------------------------------------------------------
+# Collections added 2026-12-26 (the 4 China-style parts):
+# 1 gesture library  2 voice presets  3 script chunk library  4 product KB
+# ---------------------------------------------------------------------------
+
+def load_gestures():
+    data = load_json("gestures.json", {"gestures": [], "segment_type_map": {}})
+    return data
+
+
+def gesture_for(segment_type, gesture_data=None):
+    """Gesture definition for a segment type (hook->wave, price->point_price...)."""
+    data = gesture_data if gesture_data is not None else load_gestures()
+    gid = data.get("segment_type_map", {}).get(segment_type, "talk_open")
+    for g in data.get("gestures", []):
+        if g["id"] == gid:
+            return g
+    return {"id": gid, "label_bn": gid, "duration_ms": 1600, "repeat": 1,
+            "arm_l_deg": [-30, -55], "arm_r_deg": [-55, -30],
+            "head_tilt_deg": 0, "bounce_px": 2, "lean_deg": 0}
+
+
+def load_voices():
+    return load_json("voices.json", {"voices": [], "presets": {}})
+
+
+def voice_preset(segment_type, voices_data=None):
+    """Delivery preset (rate/pitch/volume) for a segment type."""
+    data = voices_data if voices_data is not None else load_voices()
+    presets = data.get("presets", {})
+    return dict(presets.get(segment_type) or presets.get("script")
+                or {"rate": "+0%", "pitch": "+0Hz", "volume": "+0%"})
+
+
+_TYPE_HINTS = [
+    ("hook", ("hook",)), ("intro", ("intro",)), ("demo", ("demo",)),
+    ("price", ("price",)), ("trust", ("trust",)), ("qa", ("qa", "question")),
+    ("cta", ("cta", "order")), ("urgency", ("urgency",)),
+    ("transition", ("transition",)), ("closing", ("closing", "close")),
+    ("faq", ("faq",)),
+]
+
+
+def segment_type(segment):
+    """Classify a segment: explicit type > id hint > scene."""
+    if segment.get("type"):
+        return segment["type"]
+    sid = (segment.get("id") or "").lower()
+    for stype, hints in _TYPE_HINTS:
+        if any(h in sid for h in hints):
+            return stype
+    scene = segment.get("scene", "avatar")
+    return {"order": "cta", "demo": "demo", "faq": "faq"}.get(scene, "script")
+
+
+def load_script_library():
+    return load_json("script-library.json", {"sequence": [], "chunks": {}})
+
+
+def fill_placeholders(text, product):
+    values = {
+        "product": product.get("name", "পণ্য"),
+        "price": product.get("price", "দাম জানতে WhatsApp করুন"),
+        "offer": product.get("offer", ""),
+        "whatsapp": product.get("whatsapp", ""),
+    }
+    out = text or ""
+    for key, val in values.items():
+        out = out.replace("{" + key + "}", str(val))
+    return re.sub(r"\s+", " ", out).strip()
+
+
+class ChunkRotator:
+    """Rotates script chunks per category without repeating a line until
+    the whole category has played (deterministic, testable)."""
+
+    def __init__(self, library=None):
+        self.library = library if library is not None else load_script_library()
+        self._next = {}   # category -> next index
+
+    def categories(self):
+        return list(self.library.get("chunks", {}).keys())
+
+    def next_chunk(self, category, product):
+        chunks = self.library.get("chunks", {}).get(category, [])
+        if not chunks:
+            return None
+        idx = self._next.get(category, 0) % len(chunks)
+        self._next[category] = idx + 1
+        return {
+            "id": f"lib-{product.get('id','p')}-{category}-{idx}",
+            "type": category,
+            "scene": {"demo": "demo", "cta": "order", "qa": "faq"}.get(category, "avatar"),
+            "text": fill_placeholders(chunks[idx], product),
+            "product_id": product.get("id", ""),
+        }
+
+    def sequence(self):
+        return self.library.get("sequence") or self.categories()
+
+
+def library_segments(product, library=None):
+    """Every library chunk filled for one product (for voice pre-generation)."""
+    lib = library if library is not None else load_script_library()
+    out = []
+    for category, chunks in lib.get("chunks", {}).items():
+        for idx, text in enumerate(chunks):
+            out.append({
+                "id": f"lib-{product.get('id','p')}-{category}-{idx}",
+                "type": category,
+                "scene": {"demo": "demo", "cta": "order", "qa": "faq"}.get(category, "avatar"),
+                "text": fill_placeholders(text, product),
+                "product_id": product.get("id", ""),
+            })
+    return out
+
+
+def load_product_kb():
+    """config/product-kb.json if the operator made one, else the example."""
+    data = load_json("product-kb.json", None)
+    if data and data.get("products"):
+        return data
+    return load_json("product-kb.example.json", {"products": []})
+
+
+_GENERIC_QUESTIONS = [
+    ("price", ("দাম", "price", "কত টাকা", "dam koto", "price koto", "কত")),
+    ("delivery", ("ডেলিভারি", "delivery", "পৌঁছাবে", "কতদিনে পাবো")),
+    ("cod", ("ক্যাশ অন", "cod", "cash on", "টাকা কখন", "অগ্রিম")),
+    ("order", ("order", "অর্ডার", "কিনবো", "কিনতে", "kinbo")),
+    ("sizes", ("সাইজ", "size", "আকার", "কয়টা সাইজ")),
+]
+
+
+def kb_search(question, kb=None, current_product_id=None):
+    """Search the product knowledge base for a comment answer.
+
+    Order: per-product FAQ entries, then generic field answers
+    (price/delivery/COD/order/sizes) for the best-matching product.
+    The currently-shown product wins ties. Returns dict or None.
+    Scales to thousands of products: keyword scoring, no embeddings.
+    """
+    data = kb if kb is not None else load_product_kb()
+    products = data.get("products", [])
+    if not products:
+        return None
+    q = " " + normalize(question) + " "
+
+    def kw_score(keywords):
+        score = 0
+        for kw in keywords or []:
+            nkw = normalize(kw)
+            if nkw and nkw in q:
+                score += 2 if " " in nkw else 1
+        return score
+
+    # 1) per-product FAQ
+    best = None
+    for product in products:
+        pscore = kw_score(product.get("keywords"))
+        if product.get("id") == current_product_id:
+            pscore += 1
+        for entry in product.get("faq", []):
+            score = kw_score(entry.get("keywords"))
+            if score > 0:
+                total = score * 10 + pscore
+                if best is None or total > best[0]:
+                    best = (total, {"answer": entry["answer"],
+                                    "product_id": product.get("id", ""),
+                                    "matched": "faq:" + entry.get("id", ""),
+                                    "score": total, "source": "kb"})
+    if best:
+        return best[1]
+
+    # 2) generic field question about a product
+    field = None
+    for name, hints in _GENERIC_QUESTIONS:
+        if kw_score(hints) > 0:
+            field = name
+            break
+    if not field:
+        return None
+    scored = []
+    for product in products:
+        score = kw_score(product.get("keywords"))
+        # product-name mention beats a shared keyword (টব vs কোকোপিট কিট)
+        name_tokens = [t for t in normalize(product.get("name", "")).split()
+                       if t not in ("উদাহরণ", "example")]
+        if name_tokens and all((" " + t + " ") in q or t in q
+                               for t in name_tokens[:1]):
+            score += 3
+        if product.get("id") == current_product_id:
+            score += 1
+        scored.append((score, product))
+    scored.sort(key=lambda t: -t[0])
+    if not scored or scored[0][0] == 0:
+        return None
+    product = scored[0][1]
+    name = product.get("name", "পণ্য")
+    wa = product.get("whatsapp", "")
+    answers = {
+        "price": f"{name}-এর দাম {product.get('price','')}। {product.get('offer','')} বিস্তারিত WhatsApp করুন {wa} নম্বরে।",
+        "delivery": f"{name}-এর ডেলিভারি: {product.get('delivery','WhatsApp-এ জানুন')}।",
+        "cod": (f"হ্যাঁ, {name}-এ ক্যাশ অন ডেলিভারি আছে। পণ্য হাতে পেয়ে টাকা দিন।"
+                if product.get("cod") else
+                f"{name}-এর পেমেন্টের নিয়ম WhatsApp-এ জানুন {wa} নম্বরে।"),
+        "order": f"{name} order করতে WhatsApp করুন {wa} নম্বরে। নাম, ঠিকানা আর মোবাইল নম্বর পাঠালেই হবে।",
+        "sizes": f"{name}-এর সাইজ: {', '.join(product.get('sizes', [])) or 'WhatsApp-এ জানুন'}।",
+    }
+    return {"answer": re.sub(r"\s+", " ", answers[field]).strip(),
+            "product_id": product.get("id", ""), "matched": "field:" + field,
+            "score": scored[0][0], "source": "kb"}

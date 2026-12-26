@@ -1,0 +1,148 @@
+{
+  "note": "Product knowledge base: the scaled-down honest version of the 13,000-product system. Add thousands of rows; comment questions search keywords here first. Prices for Sajib's real products are placeholders - fill real price only with stock in hand.",
+  "products": [
+    {
+      "id": "cocopeat-kit",
+      "name": "কোকোপিট স্টার্টার কিট",
+      "example": false,
+      "price": "দাম জানতে WhatsApp করুন",
+      "offer": "ঢাকায় ক্যাশ অন ডেলিভারি",
+      "sizes": [
+        "স্টার্টার কিট"
+      ],
+      "delivery": "ঢাকায় COD, বাইরে WhatsApp-এ জানুন",
+      "cod": true,
+      "whatsapp": "01XXXXXXXXX",
+      "keywords": [
+        "কোকোপিট",
+        "cocopeat",
+        "kokopit",
+        "মাটি",
+        "টব",
+        "গাছ",
+        "বারান্দা"
+      ],
+      "faq": [
+        {
+          "id": "use",
+          "keywords": [
+            "ব্যবহার",
+            "কীভাবে",
+            "kivabe",
+            "use"
+          ],
+          "answer": "শুকনো কোকোপিটে পানি দিলে ফুলে ওঠে। টবে কোকোপিট আর মাটি মিশিয়ে চারা বসালেই হবে।"
+        },
+        {
+          "id": "water",
+          "keywords": [
+            "পানি",
+            "water",
+            "কতদিন"
+          ],
+          "answer": "কোকোপিট পানি ধরে রাখে, উপরের অংশ শুকালে তখন পানি দিন।"
+        },
+        {
+          "id": "fertilizer",
+          "keywords": [
+            "সার",
+            "fertilizer"
+          ],
+          "answer": "হালকা জৈব সার মেশালে সবচেয়ে ভালো ফল পাবেন।"
+        }
+      ]
+    },
+    {
+      "id": "example-seeds",
+      "name": "সবজি বীজ প্যাক (উদাহরণ)",
+      "example": true,
+      "price": "EXAMPLE_PRICE",
+      "offer": "EXAMPLE_OFFER",
+      "sizes": [
+        "৫ ধরনের বীজ"
+      ],
+      "delivery": "EXAMPLE_DELIVERY",
+      "cod": true,
+      "whatsapp": "01XXXXXXXXX",
+      "keywords": [
+        "বীজ",
+        "seed",
+        "bij",
+        "সবজি"
+      ],
+      "faq": [
+        {
+          "id": "season",
+          "keywords": [
+            "মৌসুম",
+            "season",
+            "কখন বুনবো"
+          ],
+          "answer": "উদাহরণ উত্তর: বীজ বোনার মৌসুম প্যাকেটে লেখা থাকে।"
+        }
+      ]
+    },
+    {
+      "id": "example-fertilizer",
+      "name": "জৈব সার (উদাহরণ)",
+      "example": true,
+      "price": "EXAMPLE_PRICE",
+      "offer": "EXAMPLE_OFFER",
+      "sizes": [
+        "১ কেজি",
+        "৫ কেজি"
+      ],
+      "delivery": "EXAMPLE_DELIVERY",
+      "cod": true,
+      "whatsapp": "01XXXXXXXXX",
+      "keywords": [
+        "জৈব সার",
+        "organic fertilizer",
+        "shar"
+      ],
+      "faq": [
+        {
+          "id": "dose",
+          "keywords": [
+            "পরিমাণ",
+            "কতটুকু",
+            "dose"
+          ],
+          "answer": "উদাহরণ উত্তর: টব প্রতি এক মুঠো জৈব সার যথেষ্ট।"
+        }
+      ]
+    },
+    {
+      "id": "example-pot",
+      "name": "টব (উদাহরণ)",
+      "example": true,
+      "price": "EXAMPLE_PRICE",
+      "offer": "EXAMPLE_OFFER",
+      "sizes": [
+        "৮ ইঞ্চি",
+        "১০ ইঞ্চি",
+        "১২ ইঞ্চি"
+      ],
+      "delivery": "EXAMPLE_DELIVERY",
+      "cod": true,
+      "whatsapp": "01XXXXXXXXX",
+      "keywords": [
+        "টব",
+        "pot",
+        "tob",
+        "প্লাস্টিকের টব"
+      ],
+      "faq": [
+        {
+          "id": "size",
+          "keywords": [
+            "সাইজ",
+            "size",
+            "ইঞ্চি"
+          ],
+          "answer": "উদাহরণ উত্তর: টব ৮, ১০ ও ১২ ইঞ্চি সাইজে পাওয়া যায়।"
+        }
+      ]
+    }
+  ]
+}
